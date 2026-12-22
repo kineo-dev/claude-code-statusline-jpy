@@ -59,7 +59,7 @@ function Get-DefaultEffort($norm) {
     if ([string]::IsNullOrWhiteSpace($norm)) { return "high" }
     $res = "high"
     switch -Regex ($norm) {
-        'opus-5-5|sonnet-5-5|haiku-5-5|fable-5-2|Opus5\.5|Sonnet5\.5|Haiku5\.5|Fable5\.2' { $res = "medium"; break }
+        'opus-5-5|opus-5-6|sonnet-5-5|sonnet-5-6|haiku-5-5|fable-5-2|Opus5\.5|Opus5\.6|Sonnet5\.5|Sonnet5\.6|Haiku5\.5|Fable5\.2' { $res = "medium"; break }
         'opus-4-7|Opus4\.7'                     { $res = "xhigh"; break }
         default                                  { $res = "high"; break }
     }
@@ -95,11 +95,11 @@ function Get-Sonnet55Rate {
 function Get-PriceForModel($model, $promptTok = 0) {
     if ($model -cmatch '^claude-opus-4-') {
         return @{ In = 5.00; Out = 25.00; CWrite = 6.25; CRead = 0.50 }
-    } elseif ($model -cmatch '^claude-opus-5-5(-|$)') {
+    } elseif ($model -cmatch '^claude-opus-5-[56](-|$)') {
         return @{ In = 4.00; Out = 20.00; CWrite = 5.00; CRead = 0.20 }
     } elseif ($model -cmatch '^claude-opus-5(-|$)') {
         return @{ In = 5.00; Out = 25.00; CWrite = 6.25; CRead = 0.50 }
-    } elseif ($model -cmatch '^claude-sonnet-5-5(-|$)') {
+    } elseif ($model -cmatch '^claude-sonnet-5-[56](-|$)') {
         return Get-Sonnet55Rate
     } elseif ($model -cmatch '^claude-sonnet-5(-|$)') {
         return Get-Sonnet5Rate
@@ -283,7 +283,7 @@ $ESC      = [char]0x1b
 $C_RESET  = "$ESC[0m"
 $C_PURPLE = "$ESC[38;2;167;139;250m"   # model name
 $C_GREEN  = "$ESC[38;2;130;180;100m"   # healthy (<60%)
-$C_AMBER  = "$ESC[38;2;229;192;123m"   # warning (>=60%) / Opus !
+$C_AMBER  = "$ESC[38;2;229;192;123m"   # warning (>=60%) / Opus (except default 5.6) !
 $C_RED    = "$ESC[38;2;224;108;117m"   # critical (>=80%) / Fable !!
 $C_DIM    = "$ESC[38;2;92;99;112m"     # labels
 $SessionWindowSec = 18000
@@ -534,7 +534,7 @@ if ($modelLabel) {
     $normMid  = Normalize-ModelId $modelId
     $checkTarget = if (-not [string]::IsNullOrWhiteSpace($normMid)) { $normMid } else { $modelStr }
     $warnPrefix = ""
-    if ($checkTarget -cmatch 'opus|Opus') {
+    if (($checkTarget -cmatch 'opus|Opus') -and ($checkTarget -notmatch 'opus-5-6|Opus5\.6')) {
         $warnPrefix = "!"
         $modelColor = $C_AMBER
     } elseif ($checkTarget -cmatch 'fable|Fable') {

@@ -9,7 +9,7 @@ now=$(date +%s)
 C_RESET=$'\e[0m'
 C_PURPLE=$'\e[38;2;167;139;250m'   # model name
 C_GREEN=$'\e[38;2;130;180;100m'    # healthy (<60%)
-C_AMBER=$'\e[38;2;229;192;123m'    # warning (>=60%) / Opus !
+C_AMBER=$'\e[38;2;229;192;123m'    # warning (>=60%) / Opus (except default 5.6) !
 C_RED=$'\e[38;2;224;108;117m'      # critical (>=80%) / Fable !!
 C_DIM=$'\e[38;2;92;99;112m'        # labels
 SESSION_WINDOW_SEC=18000
@@ -138,7 +138,7 @@ parse_model_label() {
 get_default_effort() {
     local norm="$1"
     case "$norm" in
-        *opus-5-5*|*sonnet-5-5*|*haiku-5-5*|*fable-5-2*|*Opus5.5*|*Sonnet5.5*|*Haiku5.5*|*Fable5.2*)
+        *opus-5-5*|*opus-5-6*|*sonnet-5-5*|*sonnet-5-6*|*haiku-5-5*|*fable-5-2*|*Opus5.5*|*Opus5.6*|*Sonnet5.5*|*Sonnet5.6*|*Haiku5.5*|*Fable5.2*)
             echo "medium"
             ;;
         *opus-4-7*|*Opus4.7*)
@@ -194,9 +194,9 @@ compute_cost_estimate() {
         # $pl = prompt length of the request (input + cache write + cache read); only Haiku 5.5 is tiered by it.
         def price_for($model; $pl):
             if ($model | test("^claude-opus-4-")) then {in:5.00, out:25.00, cwrite:6.25, cread:0.50}
-            elif ($model | test("^claude-opus-5-5(-|$)")) then {in:4.00, out:20.00, cwrite:5.00, cread:0.20}
+            elif ($model | test("^claude-opus-5-[56](-|$)")) then {in:4.00, out:20.00, cwrite:5.00, cread:0.20}
             elif ($model | test("^claude-opus-5(-|$)")) then {in:5.00, out:25.00, cwrite:6.25, cread:0.50}
-            elif ($model | test("^claude-sonnet-5-5(-|$)")) then sonnet55_rate
+            elif ($model | test("^claude-sonnet-5-[56](-|$)")) then sonnet55_rate
             elif ($model | test("^claude-sonnet-5(-|$)")) then sonnet5_rate
             elif ($model | test("^claude-sonnet-4-")) then {in:3.00, out:15.00, cwrite:3.75, cread:0.30}
             elif ($model | test("^claude-haiku-5-")) then
@@ -434,7 +434,7 @@ if [ -n "$model_label" ]; then
     norm_mid=$(normalize_model_id "$model_id")
     check_target="${norm_mid:-$model_str}"
     warn_prefix=""
-    if [[ "$check_target" == *"opus"* || "$check_target" == *"Opus"* ]]; then
+    if [[ ( "$check_target" == *"opus"* || "$check_target" == *"Opus"* ) && "$check_target" != *"opus-5-6"* && "$check_target" != *"Opus5.6"* ]]; then
         warn_prefix="!"
         model_color="$C_AMBER"
     elif [[ "$check_target" == *"fable"* || "$check_target" == *"Fable"* ]]; then

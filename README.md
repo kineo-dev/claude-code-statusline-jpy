@@ -41,7 +41,7 @@ Fable5.2 user:
 
 | Field | Description |
 |---|---|
-| `Haiku5.5` / `Sonnet5` / `Sonnet5.5` / `!Opus5` / `!Opus5.5` / `!!Fable5.2` | Model name; all Opus models (including 5.5) show amber `!`, Fable shows red `!!` |
+| `Haiku5.5` / `Sonnet5` / `Sonnet5.5` / `Sonnet5.6` / `Opus5.6` / `!Opus5` / `!Opus5.5` / `!!Fable5.2` | Model name; Opus 5.6 (the current default) is shown plain, other Opus models show amber `!`, Fable shows red `!!` |
 | `Ses:XX%(HH:MM)` / `Ses:-` | 5-hour rate limit usage and reset time; shows `-` on Max when the API doesn't report limits |
 | `Week:XX%(XdXh)` / `Week:-` | 7-day rate limit usage and time until reset; shows `-` on Max when the API doesn't report limits |
 | `Ctx:▰▰▱▱▱XX%(CachXX%)` | Context window usage (5-segment bar); includes cache hit rate as `(CachXX%)` when transcript is available |
